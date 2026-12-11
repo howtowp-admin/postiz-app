@@ -30,6 +30,14 @@ services:
       # CLOUDFLARE_BUCKET_URL: 'https://your-bucket-url.r2.cloudflarestorage.com/'
       # CLOUDFLARE_REGION: 'auto'
 
+      # === Instagram (No API / browser session)
+      # No Meta app. Chromium is installed by Dockerfile.dev.
+      # Headless is the default. Set the user agent only if Instagram
+      # checkpoints a session that was exported from a different browser.
+      # INSTAGRAM_BROWSER_HEADLESS: 'true'
+      # INSTAGRAM_BROWSER_USER_AGENT: ''
+      # Setup: docs/instagram-browser.md
+
       # === Social Media API Settings
       X_URL: ''
       X_API_KEY: ''

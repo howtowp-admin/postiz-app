@@ -8,6 +8,7 @@ import MediumProvider from '@gitroom/frontend/components/new-launch/providers/me
 import HashnodeProvider from '@gitroom/frontend/components/new-launch/providers/hashnode/hashnode.provider';
 import FacebookProvider from '@gitroom/frontend/components/new-launch/providers/facebook/facebook.provider';
 import InstagramProvider from '@gitroom/frontend/components/new-launch/providers/instagram/instagram.collaborators';
+import InstagramBrowserProvider from '@gitroom/frontend/components/new-launch/providers/instagram/instagram.browser.provider';
 import YoutubeProvider from '@gitroom/frontend/components/new-launch/providers/youtube/youtube.provider';
 import TiktokProvider from '@gitroom/frontend/components/new-launch/providers/tiktok/tiktok.provider';
 import PinterestProvider from '@gitroom/frontend/components/new-launch/providers/pinterest/pinterest.provider';
@@ -81,6 +82,10 @@ export const Providers = [
   {
     identifier: 'instagram-standalone',
     component: InstagramProvider,
+  },
+  {
+    identifier: 'instagram-browser',
+    component: InstagramBrowserProvider,
   },
   {
     identifier: 'youtube',

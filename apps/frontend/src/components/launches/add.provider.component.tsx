@@ -4,6 +4,7 @@ import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import React, { FC, useCallback, useMemo } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { Input } from '@gitroom/react/form/input';
+import { Textarea } from '@gitroom/react/form/textarea';
 import { FieldValues, FormProvider, useForm } from 'react-hook-form';
 import { Button } from '@gitroom/react/form/button';
 import { classValidatorResolver } from '@hookform/resolvers/class-validator';
@@ -165,7 +166,7 @@ export const CustomVariables: FC<{
     label: string;
     defaultValue?: string;
     validation: string;
-    type: 'text' | 'password';
+    type: 'text' | 'password' | 'textarea';
     hint?: string;
   }>;
   close?: () => void;
@@ -220,10 +221,21 @@ export const CustomVariables: FC<{
       }
       const { url } = await response.json();
       modals.closeAll();
+      const code = Buffer.from(JSON.stringify(data)).toString('base64');
+      // A session paste does not fit in the query string nginx will accept.
+      // The hash stays in the browser and the connect page posts it.
+      if (variables.some((variable) => variable.type === 'textarea')) {
+        window.location.assign(
+          `/integrations/social/${identifier}?state=${url}${
+            onboarding ? '&onboarding=true' : ''
+          }#code=${encodeURIComponent(code)}`
+        );
+        return;
+      }
       gotoUrl(
-        `/integrations/social/${identifier}?state=${url}&code=${Buffer.from(
-          JSON.stringify(data)
-        ).toString('base64')}${onboarding ? '&onboarding=true' : ''}`
+        `/integrations/social/${identifier}?state=${url}&code=${code}${
+          onboarding ? '&onboarding=true' : ''
+        }`
       );
     },
     [variables, onboarding]
@@ -240,7 +252,16 @@ export const CustomVariables: FC<{
         >
           {variables.map((variable) => (
             <div key={variable.key}>
-              {variable.hint ? (
+              {variable.type === 'textarea' ? (
+                <div className="flex flex-col gap-[6px]">
+                  <Textarea label={variable.label} name={variable.key} />
+                  {!!variable.hint && (
+                    <div className="text-[12px] text-textColor/70 whitespace-pre-line">
+                      {variable.hint}
+                    </div>
+                  )}
+                </div>
+              ) : variable.hint ? (
                 <div className="flex flex-col gap-[6px]">
                   <div className="text-[14px] flex items-center gap-[6px]">
                     <span>{variable.label}</span>
@@ -498,7 +519,7 @@ export const AddProviderComponent: FC<{
       key: string;
       label: string;
       validation: string;
-      type: 'text' | 'password';
+      type: 'text' | 'password' | 'textarea';
       hint?: string;
     }>;
   }>;
@@ -529,7 +550,7 @@ export const AddProviderComponent: FC<{
           label: string;
           validation: string;
           defaultValue?: string;
-          type: 'text' | 'password';
+          type: 'text' | 'password' | 'textarea';
           hint?: string;
         }>
       ) =>
