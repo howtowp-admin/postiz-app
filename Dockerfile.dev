@@ -22,7 +22,11 @@ WORKDIR /app
 COPY . /app
 COPY var/docker/nginx.conf /etc/nginx/nginx.conf
 
+# Chromium for the self-hosted Instagram (No API) provider. The browser
+# cache path is shared by the build and the process that publishes.
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 RUN pnpm install
+RUN pnpm exec playwright install --with-deps chromium
 RUN NODE_OPTIONS="--max-old-space-size=4096" pnpm run build
 
 CMD ["sh", "-c", "nginx && pnpm run pm2"]

@@ -246,7 +246,7 @@ export interface SocialProvider
       label: string;
       defaultValue?: string;
       validation: string;
-      type: 'text' | 'password';
+      type: 'text' | 'password' | 'textarea';
       hint?: string;
     }[]
   >;

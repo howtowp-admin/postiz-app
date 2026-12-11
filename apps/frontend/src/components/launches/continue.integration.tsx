@@ -129,11 +129,23 @@ export const ContinueIntegration: FC<{
   useEffect(() => {
     (async () => {
       const timezone = String(newDayjs().utcOffset());
+      // Textarea credentials (an Instagram browser session) travel in the hash
+      // so a long cookie paste is not cut off by the request-line limit.
+      const hashCode =
+        typeof window === 'undefined'
+          ? ''
+          : new URLSearchParams(window.location.hash.replace(/^#/, '')).get(
+              'code'
+            ) || '';
+      const connectParams = {
+        ...modifiedParams,
+        code: modifiedParams.code || hashCode,
+      };
 
       // Try public endpoint first (handles both public and fallback scenarios)
       let data = await fetch(`/integrations/social-connect/${provider}`, {
         method: 'POST',
-        body: JSON.stringify({ ...modifiedParams, timezone }),
+        body: JSON.stringify({ ...connectParams, timezone }),
       });
 
       // If public endpoint fails with specific errors, try authenticated endpoint
@@ -146,7 +158,7 @@ export const ContinueIntegration: FC<{
         ) {
           data = await fetch(`/integrations/social-connect/${provider}`, {
             method: 'POST',
-            body: JSON.stringify({ ...modifiedParams, timezone }),
+            body: JSON.stringify({ ...connectParams, timezone }),
           });
         }
       }
